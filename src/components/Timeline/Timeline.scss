@@ -1,0 +1,650 @@
+.timeline {
+  background: #ffffff;
+  display: flex;
+  justify-content: center;
+
+  &__category {
+    // заголовок активной категории - на десктопе спрятан, нужен только в мобильной версии
+    display: none;
+  }
+
+  // Круг в центре, по его окружности раскладываются точки
+  &__circle {
+    position: absolute;
+    width: 536px;
+    height: 536px;
+    border: 1px solid #dfe3ef;
+    border-radius: 50%;
+    left: 50%;
+    top: 40%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  // Контейнер для точек, именно его крутим GSAP'ом
+  &__dots-container {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    transform-origin: 50% 40%;
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  &__dot-wrapper {
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    pointer-events: auto;
+
+    &--active {
+      .timeline__dot-label {
+        opacity: 1;
+      }
+    }
+  }
+
+  &__dot-inner {
+    // внутренняя обёртка точки, её вращение компенсируем, чтобы текст не крутился
+    position: relative;
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+  }
+
+  &__dot-ring {
+    // большой круг 56x56, который появляется у активной/hover-точки
+    position: absolute;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 1px solid #42567a;
+    background: #ffffff;
+    box-shadow: 0 0 40px rgba(66, 86, 122, 0.15);
+    transform: scale(0);
+  }
+
+  &__dot-center {
+    // маленькая центральная точка 6x6, базовое состояние
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #42567a;
+  }
+
+  &__dot-number {
+    // номер сегмента внутри большого круга
+    position: absolute;
+    font-family: "PT Sans", sans-serif;
+    font-size: 20px;
+    line-height: 30px;
+    color: #42567a;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &__dot-label {
+    // подпись категории справа от точки
+    position: absolute;
+    left: 76px; // 56 (диаметр круга) + 20px отступ
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: "PT Sans", sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    color: #42567a;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  // Правая текстовая часть блока с заголовком/годами и карточками
+  &__content {
+    position: relative;
+    margin-top: 120px;
+    height: 134px;
+  }
+
+  &__line {
+    // цветная вертикальная линия слева от заголовка
+    width: 5px;
+    height: 120px;
+    background: linear-gradient(180deg, #3877ee 0%, #ef5da8 100%);
+    align-self: center;
+  }
+
+  &__title-wrap {
+    // контейнер для линии и заголовка "Исторические даты"
+    display: flex;
+    align-items: flex-start;
+    gap: 78px;
+    max-width: 431px;
+  }
+
+  &__title {
+    // заголовок блока таймлайна
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #2c3e68;
+    margin: 0;
+    max-width: 353px;
+    font-family: "PT Sans", sans-serif;
+  }
+
+  &__frame {
+    // общая рамка секции: центрируем контент и рисуем вертикальные границы
+    position: relative;
+    width: 100%;
+    max-width: 1440px;
+    min-height: 1080px;
+    margin: 0 auto;
+
+    &::before {
+      // левая вертикальная линия-граница
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: 1px;
+      background: #dfe3ef;
+    }
+
+    &::after {
+      // правая вертикальная линия-граница
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      right: 0;
+      width: 1px;
+      background: #dfe3ef;
+    }
+
+    .timeline__v-center {
+      // вертикальная линия по центру экрана
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      transform: translateX(-50%);
+      background: #dfe3ef;
+    }
+
+    .timeline__h-center {
+      // горизонтальная линия через центр круга (для десктопа)
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 40%;
+      height: 1px;
+      transform: translateY(-50%);
+      background: #dfe3ef;
+    }
+  }
+
+  &__h-center--mobile {
+    // отдельная линия для мобильной версии - по умолчанию скрыта
+    display: none;
+  }
+
+  &__years {
+    // контейнер с двумя большими годами слева/справа
+    width: 973px;
+    height: 160px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 90px auto 0;
+    pointer-events: none;
+  }
+
+  &__year {
+    // базовый стиль для числа года
+    font-family: "PT Sans", sans-serif;
+    font-weight: 700;
+    font-size: 200px;
+    line-height: 1;
+
+    &--left {
+      // левый год - синий
+      color: #3877ee;
+    }
+
+    &--right {
+      // правый год - розовый
+      color: #ef5da8;
+    }
+  }
+
+  &__controls {
+    // блок управления сегментами (счётчик + стрелки)
+    max-width: 120px;
+    min-height: 88px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    margin: 150px 0 0 80px;
+
+    // обёртка для счётчика и пары стрелок
+    &-top {
+      display: flex;
+      flex-direction: column;
+    }
+
+    &-counter {
+      // "01 / 06" - текущий сегмент / всего
+      font-family: "PT Sans", sans-serif;
+      font-size: 14px;
+      line-height: 1.2;
+      color: #4a5673;
+      margin-bottom: 20px;
+    }
+
+    &-buttons {
+      // контейнер для двух круглых кнопок со стрелками
+      display: flex;
+      gap: 20px;
+    }
+
+    &-btn {
+      // базовый стиль круглых кнопок переключения сегментов
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 1px solid #dfe3ef;
+      background-color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        opacity 0.2s ease;
+
+      &:not(&--disabled):hover {
+        // ховер только когда кнопка активна
+        border-color: #3877ee;
+        background-color: #f5f7ff;
+      }
+
+      &--disabled {
+        // состояние, когда уходить дальше уже нельзя (первая/последняя точка)
+        opacity: 0.5;
+        cursor: default;
+        pointer-events: none;
+      }
+    }
+  }
+
+  // Иконка стрелки в кнопках переключения сегментов
+  &__controls-arrow {
+    width: 6.25px;
+    height: 12.5px;
+    display: block;
+    color: #4a5673;
+  }
+
+  // Для кнопки "prev" разворачиваем стрелку влево
+  &__controls-btn--prev {
+    .timeline__controls-arrow {
+      transform: rotate(180deg);
+    }
+  }
+
+  &__bottom {
+    // зона с нижними карточками и стрелками перелистывания событий
+    position: relative;
+    margin-top: 56px;
+    display: flex;
+    align-items: flex-start;
+    gap: 40px;
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+
+    &--fade {
+      // небольшая анимация исчезновения при смене сегмента
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+    }
+  }
+
+  &__bottom-arrow {
+    // круглые кнопки слева/справа от свайпера с карточками
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid #dfe3ef;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    align-self: center;
+    transform: translateY(-25px);
+
+    &--disabled {
+      // когда свайпер в начале/в конце - кнопку прячем
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    &:not(&--disabled):hover {
+      border-color: #3877ee;
+      background-color: #f5f7ff;
+    }
+
+    &--prev {
+      margin-left: 40px;
+    }
+
+    &--next {
+      margin-right: 40px;
+    }
+  }
+
+  // Иконка стрелки в нижних кнопках
+  &__bottom-arrow-icon {
+    width: 6.25px;
+    height: 12.5px;
+    display: block;
+    color: #3877ee;
+  }
+
+  &__bottom-arrow--prev {
+    // для левой кнопки разворачиваем стрелку
+    .timeline__bottom-arrow-icon {
+      transform: rotate(180deg);
+    }
+  }
+
+  // Блок с карточками внутри свайпера
+  &__cards {
+    flex: 1;
+    max-width: 1200px;
+    overflow: hidden;
+  }
+
+  &__card {
+    max-width: 320px;
+  }
+
+  &__card-year {
+    // год внутри карточки события
+    font-family: "BebasNeue", sans-serif;
+    font-weight: 400;
+    font-size: 25px;
+    line-height: 1.2;
+    color: #3877ee;
+    margin: 0 0 15px;
+  }
+
+  &__card-text {
+    // описание события
+    font-family: "PT Sans", sans-serif;
+    font-size: 20px;
+    line-height: 1.5;
+    color: #4a5673;
+    margin: 0;
+  }
+
+  // Обёртка для Swiper, внутри которого лежат карточки
+  &__swiper {
+    width: 100%;
+
+    .swiper-slide {
+      // ширина под контент, без растягивания
+      width: auto !important;
+      flex-shrink: 0;
+      display: flex;
+    }
+  }
+
+  // Пагинация для свайпера - на десктопе прячем, используем в мобильной версии
+  &__swiper-pagination {
+    display: none;
+  }
+
+  &__swiper-pagination-dot {
+    // маленькие точки-переключатели событий
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    border: none;
+    padding: 0;
+    background: #d9d9d9;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+
+    &--active {
+      background: #000000;
+      transform: scale(1.2);
+    }
+  }
+}
+
+/* ===========================
+   Мобильная версия таймлайна
+   =========================== */
+@media (max-width: 768px) {
+  .timeline {
+    max-width: 280px;
+    margin: 0 auto;
+
+    &__category {
+      // название активной категории под годами, на мобилке выводим отдельно
+      order: 3;
+      margin-top: 28px;
+      font-family: "PT Sans", sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1.2;
+      color: #42567a;
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+
+      &--fade {
+        // анимация появления/исчезновения категории при смене сегмента
+        opacity: 0;
+        transform: translateY(10px);
+        pointer-events: none;
+      }
+    }
+
+    &__line {
+      // цветная вертикальная линия слева от заголовка на мобилке не нужна
+      display: none;
+    }
+
+    &__frame {
+      // на мобильном убираем боковые линии и центрирующие направляющие
+      width: 100%;
+      max-width: 320px;
+      min-height: auto;
+      margin: 0 auto;
+
+      .timeline__v-center {
+        display: none;
+      }
+
+      .timeline__h-center {
+        // старую десктопную линию прячем, на мобилке используем отдельный элемент
+        // top: 51%;
+        display: none;
+      }
+
+      &::before,
+      &::after {
+        display: none;
+      }
+    }
+
+    &__h-center--mobile {
+      // отдельная горизонтальная линия под годами (только для мобилки)
+      order: 3;
+      width: 280px;
+      height: 1px;
+      background: #dfe3ef;
+      margin: 15px 0 0;
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+
+      &.timeline__h-center--fade {
+        // состояние, когда линия прячется при смене сегмента
+        opacity: 0;
+        transform: translateY(10px);
+        pointer-events: none;
+      }
+    }
+
+    // на мобильном круг и точки не показываем, оставляем только текстовую часть
+    &__circle,
+    &__dots-container {
+      display: none;
+    }
+
+    // перестраиваем контент в колонку
+    &__content {
+      display: flex;
+      flex-direction: column;
+      max-width: 280px;
+      margin: 0 auto;
+      height: auto;
+    }
+
+    /* 1. Исторические даты */
+    &__title-wrap {
+      // заголовок "Исторические даты" - первый блок сверху
+      order: 1;
+      max-width: 280px;
+      gap: 16px;
+      margin-top: 59px;
+      // min-height: 48px;
+    }
+
+    &__title {
+      font-size: 20px;
+      line-height: 1.2;
+      max-width: 123px;
+    }
+
+    /* 2. Большие даты */
+    &__years {
+      // блок с двумя большими годами сразу под заголовком
+      order: 2;
+      max-width: 280px;
+      height: 73px;
+      margin-top: 52px;
+      justify-content: space_between;
+    }
+
+    &__year {
+      font-size: 56px;
+    }
+
+    /* 4. Нижний блок (карточки) */
+    &__bottom {
+      // карточки событий в одну линию со стрелками (стрелки на мобилке скрыты)
+      order: 4;
+      max-width: 280px;
+      margin: 18px auto 0;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    &__cards {
+      // обёртка для свайпера на мобилке
+      flex: 1;
+      max-width: 280px;
+      overflow: hidden;
+      min-height: 160px;
+    }
+
+    &__card {
+      max-width: 170px;
+    }
+
+    &__card-year {
+      font-size: 16px;
+      margin-bottom: 15px;
+    }
+
+    &__card-text {
+      font-size: 14px;
+    }
+
+    &__bottom-arrow {
+      // нижние стрелки на мобильной версии скрываем
+      transform: translateY(-8px);
+      margin-left: 0;
+      margin-right: 0;
+      display: none;
+    }
+
+    /* 5. Контролы + буллеты - в самом низу блока */
+    &__controls {
+      order: 5;
+      max-width: 280px;
+      margin: 15px 0 0;
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 39px;
+
+      &-btn {
+        // уменьшаем размер кнопок со стрелками под мобильный макет
+        width: 25px;
+        height: 25px;
+      }
+
+      &-top {
+        max-width: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+        align-self: center;
+      }
+
+      &-counter {
+        // счётчик сегментов на мобилке ближе к стрелкам
+        margin-bottom: 0;
+        align-self: start;
+      }
+
+      &-buttons {
+        gap: 8px;
+      }
+    }
+
+    /* Пагинация свайпера (точки) только на мобильной версии */
+    &__swiper-pagination {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      max-width: 86px;
+      margin: 0;
+      align-self: center;
+    }
+  }
+}
